@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz de ontología del lenguaje</title>
+<meta name="description" content="Juego de preguntas sobre ontología del lenguaje para jugar en grupo desde varios celulares. El coordinador crea una sala con un código, cada persona entra con su nombre y responde contra reloj, y un ranking en vivo muestra quién hizo más puntos. Parecido a un trivia o un concurso de preguntas tipo Kahoot, con colores planos rojo y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f3f3f3);--soft:light-dark(#5b5b5b,#b5b5b5);--line:light-dark(#e6e6e6,#2c2c2c);--card:light-dark(#f5f3ef,#1d1d1d);--red:#e5412b;--yel:#ffcf33;--ok:#1f9d55;--bad:#c62828;--a:#e5412b;--b:#2a62d8;--c:#e0a800;--d:#169c6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:12px 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.top{background:var(--red);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top b{font-family:Archivo,sans-serif;font-size:18px}
+.top button{background:rgba(255,255,255,.18);color:#fff;min-height:40px;padding:8px 14px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.hero{background:var(--red);color:#fff;padding:28px 18px 34px}
+.hero .in{max-width:720px;margin:0 auto}
+.hero h1{font-size:clamp(34px,9vw,52px);font-weight:900}
+.hero p{font-size:17px;max-width:34em;margin:12px 0 0;opacity:.95}
+.bubbles{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.bubbles span{background:var(--yel);color:#151515;border-radius:18px 18px 18px 4px;padding:6px 12px;font-weight:700;font-size:14px}
+.bubbles span:nth-child(even){background:#fff;border-radius:18px 18px 4px 18px}
+.pri{background:var(--red);color:#fff;width:100%;font-size:18px}
+.sec{background:var(--card);color:var(--ink);width:100%}
+.yel{background:var(--yel);color:#151515;width:100%;font-size:18px}
+.box{background:var(--card);border-radius:18px;padding:18px;margin-top:18px}
+.box h2{font-size:24px}
+.muted{color:var(--soft);font-size:14px}
+.code{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(56px,18vw,110px);letter-spacing:.08em;line-height:1;color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--yel);width:100%}
+.meta{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--soft)}
+.q{font-family:Archivo,sans-serif;font-size:clamp(22px,5.6vw,30px);font-weight:700;line-height:1.2;margin:8px 0 18px}
+.q em{font-style:normal;background:var(--yel);color:#151515;padding:0 6px;border-radius:6px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;color:#fff;font-size:17px;padding:14px 16px;min-height:60px;border:3px solid transparent}
+.opt svg{flex:none;width:22px;height:22px}
+.opt:nth-child(1){background:var(--a)}.opt:nth-child(2){background:var(--b)}.opt:nth-child(3){background:var(--c);color:#151515}.opt:nth-child(4){background:var(--d)}
+.opt[disabled]{opacity:.35;cursor:default}
+.opt.right{opacity:1;border-color:var(--ink);box-shadow:0 0 0 3px var(--ok)}
+.opt.mine{opacity:1}
+.fb{margin-top:16px;border-radius:16px;padding:16px;background:var(--card)}
+.fb h3{font-size:22px;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.rank{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px;border:2px solid var(--line)}
+.rank li.me{border-color:var(--red)}
+.rank .pos{font-family:Archivo,sans-serif;font-weight:900;font-size:22px;text-align:center}
+.rank li:nth-child(1) .pos{color:var(--red)}
+.rank .nm{font-weight:700;overflow-wrap:anywhere}
+.rank .pt{font-family:Archivo,sans-serif;font-weight:900;font-size:20px}
+.rank small{display:block;color:var(--soft);font-weight:400}
+.big{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(60px,20vw,120px);line-height:1;color:var(--red)}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--yel);color:#151515;font-weight:600}
+.hide{display:none!important}
+.sh{width:22px;height:22px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .2s linear}}
+</style>
+</head>
+<body>
+
+<div id="v-home">
+  <section class="hero"><div class="in">
+    <h1>Quiz de ontología del lenguaje</h1>
+    <p>Afirmaciones, juicios, declaraciones, pedidos, promesas y quiebres. Cada uno juega desde su celular y el ranking se arma en vivo.</p>
+    <div class="bubbles"><span>"Mide 2,20 m"</span><span>"Es alto"</span><span>"¡Basta!"</span><span>"¿Me lo mandás el viernes?"</span></div>
+  </div></section>
+  <main>
+    <div class="box">
+      <h2>Jugar</h2>
+      <form id="f-join">
+        <label for="i-name">Tu nombre</label>
+        <input id="i-name" maxlength="24" autocomplete="nickname" required placeholder="Por ejemplo, Lucía">
+        <label for="i-code">Código de la sala</label>
+        <input id="i-code" maxlength="4" autocapitalize="characters" autocomplete="off" required placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
+        <div style="margin-top:16px"><button class="pri" type="submit">Entrar y jugar</button></div>
+      </form>
+      <div id="join-msg" class="msg hide"></div>
+    </div>
+    <div class="box">
+      <h2>Coordinar</h2>
+      <p class="muted">Creá una sala, mostrá el código en la pantalla grande y seguí el ranking en vivo.</p>
+      <div class="row">
+        <button class="yel" id="b-create">Crear sala nueva</button>
+        <button class="sec" id="b-view">Ver una sala</button>
+      </div>
+      <div id="host-msg" class="msg hide"></div>
+    </div>
+    <p class="muted" id="db-state"></p>
+  </main>
+</div>
+
+<div id="v-host" class="hide">
+  <div class="top"><b>Sala del coordinador</b><button id="b-host-out">Salir</button></div>
+  <main>
+    <p class="muted" style="margin:0">Código para entrar</p>
+    <div class="code" id="h-code">----</div>
+    <p class="muted" id="h-count">Esperando jugadores…</p>
+    <div class="box" style="margin-top:12px">
+      <div class="row" style="align-items:center"><h2>Ranking en vivo</h2><button class="sec" id="b-copy" style="flex:0 0 auto">Copiar ranking</button></div>
+      <ol class="rank" id="h-rank"></ol>
+    </div>
+    <div class="box">
+      <h3 style="font-size:19px">Anotar un puntaje a mano</h3>
+      <p class="muted">Para quien jugó pero no pudo guardar su resultado en el ranking.</p>
+      <form id="f-manual" class="row" style="align-items:end">
+        <div><label for="m-name">Nombre</label><input id="m-name" maxlength="24" required></div>
+        <div><label for="m-pts">Puntos</label><input id="m-pts" type="number" inputmode="numeric" min="0" max="20000" required></div>
+        <div><button class="sec" type="submit" style="width:100%">Anotar</button></div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div id="v-play" class="hide">
+  <div class="top"><b id="p-who">Jugando</b><b id="p-score">0 pts</b></div>
+  <main>
+    <div class="meta"><span id="p-n">Pregunta 1 de 12</span><span id="p-t">20 s</span></div>
+    <div class="bar"><i id="p-bar"></i></div>
+    <div id="p-kind" class="muted"></div>
+    <div class="q" id="p-q"></div>
+    <div class="opts" id="p-opts"></div>
+    <div id="p-fb" class="fb hide"></div>
+  </main>
+</div>
+
+<div id="v-end" class="hide">
+  <div class="top"><b>¡Terminaste!</b><button id="b-end-out">Inicio</button></div>
+  <main>
+    <p class="muted" style="margin:0" id="e-name"></p>
+    <div class="big" id="e-pts">0</div>
+    <p style="font-size:18px;font-weight:700;margin:4px 0 0" id="e-sum"></p>
+    <div id="e-msg" class="msg hide"></div>
+    <div class="box">
+      <h2>Ranking de la sala <span id="e-code"></span></h2>
+      <ol class="rank" id="e-rank"></ol>
+    </div>
+  </main>
+</div>
+
+<script>
+{
+const N = 12, SECS = 20;
+const SHAPES = ['<svg viewBox="0 0 20 20"><polygon points="10,2 19,18 1,18" fill="currentColor"/></svg>','<svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" transform="rotate(45 10 10)" fill="currentColor"/></svg>','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/></svg>','<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="2" fill="currentColor"/></svg>'];
+
+// a = índice de la respuesta correcta (las opciones se mezclan al jugar)
+const BANK = [
+ {k:'¿Qué acto lingüístico es?',q:'"Esta mesa mide <em>1,20 m</em>."',o:['Afirmación','Juicio','Declaración','Promesa'],a:0,x:'Es una afirmación: se puede verificar con un instrumento y es verdadera, falsa o indecisa.'},
+ {k:'¿Qué acto lingüístico es?',q:'"Esta mesa es <em>grande</em>."',o:['Juicio','Afirmación','Pedido','Oferta'],a:0,x:'"Grande" es una calificación que depende del estándar de quien observa. Es un juicio.'},
+ {k:'¿Qué acto lingüístico es?',q:'"Los declaro <em>marido y mujer</em>."',o:['Declaración','Afirmación','Juicio','Promesa'],a:0,x:'Genera una realidad nueva y su validez depende de la autoridad de quien la dice.'},
+ {k:'¿Qué acto lingüístico es?',q:'"¿Me mandás el informe <em>antes del viernes a las 18</em>?"',o:['Pedido','Oferta','Promesa','Declaración'],a:0,x:'Es un pedido: busca que el otro se haga cargo de una acción futura.'},
+ {k:'¿Qué acto lingüístico es?',q:'"Si querés, <em>te ayudo</em> a ordenar la presentación."',o:['Oferta','Pedido','Promesa','Afirmación'],a:0,x:'Es una oferta: me ofrezco a hacer algo. Si el otro dice que sí, nace una promesa.'},
+ {k:'¿Qué acto lingüístico es?',q:'"<em>¡Basta!</em> Así no sigo."',o:['Declaración de quiebre','Afirmación','Pedido','Juicio fundado'],a:0,x:'Es una declaración de quiebre: no espero a que me pase, declaro inaceptable lo que hay.'},
+ {k:'Concepto',q:'Las <em>afirmaciones</em> se evalúan como…',o:['Verdaderas, falsas o indecisas','Válidas o inválidas','Fundadas o infundadas','Sinceras o insinceras'],a:0,x:'Las afirmaciones comprometen a dar evidencia: son verdaderas, falsas o indecisas.'},
+ {k:'Concepto',q:'Las <em>declaraciones</em> se evalúan como…',o:['Válidas o inválidas','Verdaderas, falsas o indecisas','Fundadas o infundadas','Rápidas o lentas'],a:0,x:'Su validez depende de la autoridad de quien declara.'},
+ {k:'Concepto',q:'Los <em>juicios</em> se evalúan como…',o:['Fundados o infundados','Verdaderos, falsos o indecisos','Válidos o inválidos','Cumplidos o incumplidos'],a:0,x:'Un juicio está fundado o no, dados ciertos estándares.'},
+ {k:'Concepto',q:'Todo juicio es también una…',o:['Declaración','Afirmación','Promesa','Oferta'],a:0,x:'No todas las declaraciones son juicios, pero todos los juicios son declaraciones.'},
+ {k:'Concepto',q:'En rigor, ¿cuáles son los <em>tres actos lingüísticos básicos</em> de Echeverría?',o:['Afirmaciones, declaraciones y promesas','Pedidos, ofertas y promesas','Juicios, afirmaciones y pedidos','Afirmaciones, quiebres y juicios'],a:0,x:'Pedidos y ofertas son los dos caminos para llegar a una promesa.'},
+ {k:'Concepto',q:'¿Cuándo <em>emerge una promesa</em>?',o:['Cuando a un pedido o a una oferta se le dice que sí','Cuando alguien dice "te lo prometo"','Cuando uno se propone algo','Cuando se cumple la acción'],a:0,x:'La promesa nace del sí a un pedido o a una oferta, y abre un estado de coordinación.'},
+ {k:'Según el modelo',q:'"<em>Me prometí</em> ir al gimnasio." En rigor, eso es…',o:['Una declaración','Una promesa','Un pedido','Una afirmación'],a:0,x:'Pedidos, ofertas y promesas dependen de un otro. Lo que me digo a mí mismo es una declaración.'},
+ {k:'Concepto',q:'¿Qué le falta a la promesa "<em>después te llamo</em>"?',o:['Un tiempo claro','Un orador','Un oyente','Una acción'],a:0,x:'Una promesa tiene orador, oyente, acción, condiciones de satisfacción y factor tiempo. "Después" no fija el tiempo.'},
+ {k:'Concepto',q:'Un <em>quiebre</em> es…',o:['Una interrupción del fluir transparente','Un problema que existe afuera','Una emoción negativa','Un pedido incumplido'],a:0,x:'Es el juicio de que lo que pasó altera lo que esperábamos. Puede ser positivo o negativo.'},
+ {k:'Concepto',q:'Se pincha una goma en la ruta. ¿Para quién es un <em>quiebre</em>?',o:['Para quien maneja, no para el perro que va atrás','Para los dos por igual','Para nadie: es un hecho','Solo para el mecánico'],a:0,x:'El quiebre habita en el observador: hace falta un juicio sobre lo que se esperaba.'},
+ {k:'Según el modelo',q:'Una declaración de quiebre <em>completa</em> tiene…',o:['Un No y un Sí','Solo un No','Una promesa a uno mismo','Un juicio y una afirmación'],a:0,x:'Solo con el No quedo en el quiebre sin dirección. El Sí abre la acción.'},
+ {k:'Concepto',q:'¿Cuál <em>no</em> es una condición para fundar un juicio?',o:['Que mucha gente coincida','El para qué','Los estándares','Las afirmaciones que lo sostienen'],a:0,x:'Las condiciones son: para qué, estándares, dominio, afirmaciones y fundar el juicio contrario.'},
+ {k:'Según el modelo',q:'"Todos coinciden en que Juan es <em>alto</em>." Entonces…',o:['Sigue siendo un juicio','Pasa a ser una afirmación','Es una declaración inválida','Es un quiebre'],a:0,x:'La unanimidad no convierte un juicio en afirmación. "Mide 1,95 m" sí sería una afirmación.'},
+ {k:'Concepto',q:'Tratar un juicio como si fuera un hecho se llama…',o:['Colapso','Quiebre','Transparencia','Escucha'],a:0,x:'Es la raíz de la rigidez y la intolerancia: "es así".'},
+ {k:'Concepto',q:'Vivir de juicios ajenos y darle a cualquiera autoridad sobre los que me importan es…',o:['Inautenticidad','Colapso','Resignación','Ambición'],a:0,x:'La autenticidad es elegir conscientemente a quién le doy autoridad y en qué dominio.'},
+ {k:'Según el modelo',q:'Una <em>creencia</em> es…',o:['Un juicio','Una afirmación','Un hecho','Una promesa'],a:0,x:'Una creencia es un juicio. Cuando la vivo como un hecho, eso es colapso.'},
+ {k:'Concepto',q:'Para Echeverría, la <em>confianza</em> es…',o:['Un juicio','Una emoción','Una afirmación','Un pedido'],a:0,x:'Es el juicio que funciona como viga maestra de la convivencia.'},
+ {k:'Concepto',q:'El dolor es biológico. ¿De dónde surge el <em>sufrimiento</em>?',o:['De las interpretaciones o juicios','Solo del cuerpo','De las afirmaciones','De la mala suerte'],a:0,x:'"Los juicios son la raíz del sufrimiento humano." En el modelo, además, vive en los tres dominios.'},
+ {k:'Principio',q:'"No sabemos cómo las cosas son; solo…"',o:['…cómo las observamos o interpretamos','…cómo deberían ser','…lo que dicen los expertos','…lo que vemos con los ojos'],a:0,x:'Es el primer principio: el centro pasa de lo observado al observador.'},
+ {k:'Principio',q:'"No solo actuamos de acuerdo a cómo somos…"',o:['…también somos de acuerdo a cómo actuamos','…también pensamos como sentimos','…sino como nos dicen','…sino como nacimos'],a:0,x:'Segundo principio: la acción genera ser.'},
+ {k:'Según el modelo',q:'¿Cuáles son los <em>tres dominios</em> del ser?',o:['Cuerpo, emoción y palabra-pensamiento','Mente, alma y cuerpo','Razón, voluntad y deseo','Pasado, presente y futuro'],a:0,x:'Echeverría llama "lenguaje" al tercero; en el modelo es palabra-pensamiento, porque todo es lenguaje.'},
+ {k:'Según el modelo',q:'¿Qué dominio <em>no</em> se interviene en forma directa?',o:['La emoción','El cuerpo','La palabra-pensamiento','Ninguno'],a:0,x:'No hay un botón emocional: se interviene cambiando el relato, el cuerpo, o los dos a la vez.'},
+ {k:'Concepto',q:'<em>Escuchar</em> es…',o:['Percibir e interpretar','Oír con atención','Quedarse callado','Repetir lo que dijo el otro'],a:0,x:'Oír es biológico; escuchar es darle sentido a lo que percibo.'},
+ {k:'Concepto',q:'¿Qué estado de ánimo es el opuesto de la <em>resignación</em>?',o:['La ambición','La paz','El resentimiento','La alegría'],a:0,x:'Los ejes de Echeverría: resignación ↔ ambición, resentimiento ↔ aceptación y paz.'},
+ {k:'Concepto',q:'¿Qué conversación hay debajo del <em>resentimiento</em>?',o:['"Fui víctima de una injusticia"','"Nada va a cambiar"','"No sé"','"Gracias"'],a:0,x:'"Tenía derecho a algo que me negaron." La de "nada va a cambiar" es la resignación.'},
+ {k:'Concepto',q:'Decir "<em>no sé</em>" es…',o:['Una declaración fundamental','Un juicio negativo','Una afirmación falsa','Una falta de respeto'],a:0,x:'La declaración de ignorancia abre el aprendizaje. Otras fundamentales: el no, el sí, gracias, perdón y te amo.'},
+ {k:'Concepto',q:'Para Maturana, el <em>lenguaje</em> es…',o:['Coordinación consensual de coordinaciones de acción','Un sistema de palabras que describe el mundo','Lo que nos diferencia de los animales','Un código para transmitir información'],a:0,x:'Por eso extender la mano para recibir el mate también es lenguaje.'},
+ {k:'Concepto',q:'¿Por qué Echeverría habla de "quiebre" y no de "problema"?',o:['Porque el quiebre vive en el observador','Porque suena más lindo','Porque los problemas no existen','Porque es más grave'],a:0,x:'El "problema" parece estar afuera. Muchos quiebres no se resuelven: se disuelven al cambiar la interpretación.'}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = v => { for (const x of ['home','host','play','end']) $('v-'+x).classList.toggle('hide', x !== v); scrollTo(0,0); };
+const msg = (id, t) => { const e = $(id); e.textContent = t || ''; e.classList.toggle('hide', !t); };
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+function rng(seed){ let h = 1779033703; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = h << 13 | h >>> 19; return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+function shuffle(a, r){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function questionsFor(code){
+  const r = rng(code);
+  return shuffle(BANK, r).slice(0, N).map(q => { const idx = shuffle([0,1,2,3], r); return {...q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a)}; });
+}
+const newCode = () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += L[Math.floor(Math.random() * L.length)]; return s; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// ---------- ranking compartido por ntfy.sh (sin cuentas) ----------
+const RELAY = 'https://ntfy.sh/', PREFIX = 'qol-mb7x-';
+const topic = code => PREFIX + code.toLowerCase();
+async function send(code, data){
+  for (let n = 0; n < 6; n++) {
+    try { const r = await fetch(RELAY + topic(code), {method: 'POST', body: JSON.stringify(data)}); if (r.ok) return true; } catch(e){}
+    await new Promise(r => setTimeout(r, 3000 * (n + 1)));
+  }
+  throw new Error('no se pudo enviar');
+}
+$('db-state').textContent = 'El ranking se comparte por internet: no hace falta ninguna cuenta.';
+
+let es = null;
+function stopWatch(){ if (es) { es.close(); es = null; } }
+function renderRank(el, rows, meId){
+  rows = [...rows.values()].filter(r => r.nombre).sort((a, b) => (b.puntos || 0) - (a.puntos || 0) || (a.ts || 0) - (b.ts || 0));
+  el.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.id === meId ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(r.nombre)}<small>${r.manual ? 'anotado a mano' : r.terminado ? 'terminó · ' + esc(r.aciertos || 0) + ' de ' + esc(r.respondidas || 0) + ' bien' : 'jugando'}</small></span><span class="pt">${r.terminado ? esc(r.puntos || 0) : '…'}</span></li>`).join('')
+    : '<li><span class="pos">·</span><span class="nm">Todavía no hay nadie<small>Compartí el código</small></span><span></span></li>';
+  return rows;
+}
+let lastRows = [];
+function watch(code, el, meId, onCount){
+  stopWatch();
+  const rows = new Map();
+  renderRank(el, rows, meId);
+  try {
+    es = new EventSource(RELAY + topic(code) + '/sse?since=all');
+    es.onmessage = ev => {
+      let m, d; try { m = JSON.parse(ev.data); d = JSON.parse(m.message); } catch(e){ return; }
+      if (!d || typeof d.id !== 'string' || typeof d.nombre !== 'string') return;
+      const r = {id: d.id.slice(0, 40), nombre: d.nombre.slice(0, 24), puntos: Math.max(0, Math.min(20000, +d.puntos || 0)), aciertos: +d.aciertos || 0, respondidas: +d.respondidas || 0, terminado: !!d.terminado, manual: !!d.manual, ts: +d.ts || 0};
+      const old = rows.get(r.id);
+      if (old && old.terminado && !r.terminado) return;
+      rows.set(r.id, r);
+      lastRows = renderRank(el, rows, meId); onCount && onCount(lastRows.length);
+    };
+  } catch(e){ el.innerHTML = '<li><span class="pos">!</span><span class="nm">No se pudo conectar con el ranking</span><span></span></li>'; }
+}
+
+// ---------- coordinador ----------
+let hostCode = null;
+function openHost(code){
+  hostCode = code; store.set('quiz-host', code);
+  $('h-code').textContent = code; show('host');
+  $('h-count').textContent = 'Esperando jugadores…';
+  watch(code, $('h-rank'), null, n => { $('h-count').textContent = n ? n + (n === 1 ? ' persona en la sala' : ' personas en la sala') : 'Esperando jugadores…'; });
+}
+$('b-create').onclick = () => { msg('host-msg'); openHost(newCode()); };
+$('b-view').onclick = () => { const c = ($('i-code').value || store.get('quiz-host') || '').trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { msg('host-msg', 'Escribí arriba el código de la sala que querés ver.'); return; } msg('host-msg'); openHost(c); };
+$('b-host-out').onclick = () => { stopWatch(); show('home'); };
+$('b-copy').onclick = async () => {
+  const t = 'Ranking sala ' + hostCode + '\n' + lastRows.map((r, i) => (i + 1) + '. ' + r.nombre + ': ' + (r.puntos || 0)).join('\n');
+  try { await navigator.clipboard.writeText(t); $('b-copy').textContent = 'Copiado'; } catch(e){ $('b-copy').textContent = 'No se pudo copiar'; }
+  setTimeout(() => $('b-copy').textContent = 'Copiar ranking', 2000);
+};
+$('f-manual').onsubmit = async e => {
+  e.preventDefault(); if (!hostCode) return;
+  const nombre = $('m-name').value.trim().slice(0, 24), puntos = Math.max(0, Math.min(20000, parseInt($('m-pts').value, 10) || 0));
+  if (!nombre) return;
+  try { await send(hostCode, {id: 'm' + newId(), nombre, puntos, aciertos: 0, respondidas: 0, terminado: true, manual: true, ts: Date.now()}); $('m-name').value = ''; $('m-pts').value = ''; } catch(err){}
+};
+
+// ---------- jugador ----------
+let G = null, timer = null;
+$('f-join').onsubmit = async e => {
+  e.preventDefault(); msg('join-msg');
+  const name = $('i-name').value.trim().slice(0, 24), code = $('i-code').value.trim().toUpperCase();
+  if (!name) return;
+  if (!/^[A-Z]{4}$/.test(code)) { msg('join-msg', 'El código tiene 4 letras.'); return; }
+  store.set('quiz-name', name);
+  let pid = store.get('quiz-pid-' + code); if (!pid) { pid = newId(); store.set('quiz-pid-' + code, pid); }
+  G = {code, name, pid, online: true, qs: questionsFor(code), i: 0, pts: 0, ok: 0, saveErr: false, chain: Promise.resolve()};
+  $('p-who').textContent = name; show('play'); save(false); ask();
+};
+function save(done){
+  if (!done && G.i > 0) return;
+  const data = {id: G.pid, nombre: G.name, puntos: G.pts, aciertos: G.ok, respondidas: G.i, terminado: done, ts: Date.now()};
+  G.chain = G.chain.then(() => send(G.code, data)).catch(() => { G.saveErr = true; });
+  return G.chain;
+}
+
+function ask(){
+  const q = G.qs[G.i];
+  $('p-n').textContent = 'Pregunta ' + (G.i + 1) + ' de ' + N;
+  $('p-score').textContent = G.pts + ' pts';
+  $('p-kind').textContent = q.k;
+  $('p-q').innerHTML = q.q;
+  $('p-opts').innerHTML = q.o.map((t, i) => `<button class="opt" data-i="${i}">${SHAPES[i]}<span>${esc(t)}</span></button>`).join('');
+  $('p-fb').classList.add('hide');
+  const t0 = performance.now();
+  clearInterval(timer);
+  const tick = () => { const left = Math.max(0, SECS - (performance.now() - t0) / 1000); $('p-bar').style.width = (left / SECS * 100) + '%'; $('p-t').textContent = Math.ceil(left) + ' s'; if (left <= 0) answer(-1, 0); };
+  tick(); timer = setInterval(tick, 200);
+  G.t0 = t0;
+}
+$('p-opts').onclick = e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; answer(+b.dataset.i, Math.max(0, SECS - (performance.now() - G.t0) / 1000)); };
+function answer(pick, left){
+  clearInterval(timer);
+  const q = G.qs[G.i], good = pick === q.a, gain = good ? 500 + Math.round(500 * left / SECS) : 0;
+  G.pts += gain; if (good) G.ok++;
+  for (const b of $('p-opts').children) { const i = +b.dataset.i; b.disabled = true; if (i === q.a) b.classList.add('right'); if (i === pick) b.classList.add('mine'); }
+  $('p-score').textContent = G.pts + ' pts';
+  const fb = $('p-fb'); fb.className = 'fb ' + (good ? 'ok' : 'no');
+  const last = G.i === N - 1;
+  fb.innerHTML = `<h3>${good ? '¡Bien! +' + gain : pick < 0 ? 'Se acabó el tiempo' : 'No era esa'}</h3><p style="margin:0 0 14px">${esc(q.x)}</p><button class="pri" id="b-next">${last ? 'Ver mi puntaje' : 'Siguiente'}</button>`;
+  G.i++; save(last);
+  $('b-next').onclick = () => last ? finish() : ask();
+  $('b-next').focus({preventScroll: true});
+  fb.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+async function finish(){
+  show('end');
+  $('e-name').textContent = G.name;
+  $('e-pts').textContent = G.pts;
+  $('e-sum').textContent = G.ok + ' de ' + N + ' respuestas correctas';
+  $('e-code').textContent = G.code;
+  msg('e-msg', 'Enviando tu puntaje…');
+  watch(G.code, $('e-rank'), G.pid);
+  await G.chain;
+  msg('e-msg', (!G.online || G.saveErr) ? 'Tu puntaje no se pudo enviar al ranking. Mostrale esta pantalla a quien coordina para que lo anote a mano.' : '');
+}
+$('b-end-out').onclick = () => { stopWatch(); show('home'); };
+
+// ---------- inicio ----------
+$('i-name').value = store.get('quiz-name') || '';
+const h = (location.hash || '').slice(1).toUpperCase();
+if (/^[A-Z]{4}$/.test(h)) $('i-code').value = h;
+}
+</script>
+</body>
+</html>
